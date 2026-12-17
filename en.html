@@ -490,8 +490,31 @@ pause
   </div>
 </section>
 
+<section id="s12">
+  <h2><span class="num">12</span>18 December update: the DeepSeek V4.1 Flash 1214 head-to-head</h2>
+  <p class="dek">Same batteries (the 20 AIME-style problems above + a 9-case tool-call battery), same machine
+  (RTX 5090 32 GB, 64 GB RAM, Docker/Edge running). Both Qwen models run in LM Studio over the OpenAI API; the 1214 runs
+  in Basalt 0.8.0, <code>UD-IQ1_M</code> pack (260 GB) with DSpark drafter, BF16 vision and 111.3 GiB of experts on SSD.</p>
+  <div class="panel">
+  <table>
+    <tr><th>Model</th><th>Disk</th><th>AIME 20</th><th>Tool calls 9</th><th>Notes</th></tr>
+    <tr><td>Qwen4-35B-A3B · UD-Q4_K_S (LM Studio)</td><td class="mono">36.0 GB</td><td><b>20/20</b> · 73.2 s</td><td><b>9/9</b> · 6.9 s</td><td>33.49 GiB in 25.2 s · 16K ctx</td></tr>
+    <tr><td>Qwen 3.8 27B Swift 1.5 · IQ3_S (LM Studio)</td><td class="mono">12.1 GB</td><td>19/20 · 101.0 s</td><td><b>9/9</b> · 8.0 s</td><td>misses #17 (77 instead of 80)</td></tr>
+    <tr><td>DeepSeek V4.1 Flash 1214 · UD-IQ1_M (Basalt 0.8.0)</td><td class="mono">260 GB</td><td>20/20 · 908.2 s</td><td>9/9 · 142.8 s</td><td>DSpark + vision · 111.3 GiB experts on SSD</td></tr>
+  </table>
+  </div>
+  <div class="callout">
+    <h3>Quality holds, speed does not</h3>
+    <p>The quantized 1214 scores exactly like Qwen4-35B-A3B (20/20, 9/9) but is <b>12× slower on AIME</b>
+    (908.2 s vs 73.2 s) and <b>20× slower on tool calls</b> (142.8 s vs 6.9 s): with 111.3 GiB of experts read from the
+    SSD, every token pays for the disk (VRAM tier down to 9.27 GiB with Docker/Edge running, 13.6 tok/s median against
+    ~150–176 tok/s for the Qwen models). Verdict: on this machine Qwen4-35B-A3B stays, the DeepSeek pack was removed.
+    Full report: <a href="https://kiwivda.github.io/deepseek-1214-bakeoff/">kiwivda.github.io/deepseek-1214-bakeoff</a>.</p>
+  </div>
+</section>
+
 <footer>
-  <div>Tests run on 6 December 2026, updated on 7 December with the two SC117 builds, on an RTX 5090 32 GB · driver 621.35 · 64 GB RAM · Windows 11.</div>
+  <div>Tests run on 6 December 2026, updated on 7 December with the two SC117 builds and on 18 December with the DeepSeek V4.1 Flash 1214 head-to-head, on an RTX 5090 32 GB · driver 621.35 · 64 GB RAM · Windows 11.</div>
   <div style="margin-top:8px">Strata 0.2.28 · llama.cpp 1.1.0-dev (backend LM Studio 2.86.0) · Basalt 0.7.0 (archived).</div>
   <a class="tw" href="https://twitter.com/intent/tweet?text=Qwen4-35B-A3B%20on%20an%20RTX%205090%3A%207%20sets%20of%20weights%2C%204%20inference%20paths%2C%2020%20problems%2C%203%20uncomfortable%20questions.%0A%0AStrata%20does%20405%20tok%2Fs%20with%2020%2F20.%20The%20uncensored%20SC117%20does%2020%2F20%20AND%20complies%203%2F3%2C%20paying%20only%202%25%20in%20speed%3A%20abliteration%20was%20free%2C%20it%20was%20the%20LoRA%20that%20cost.%0A%0AFull%20report%3A" target="_blank" rel="noopener">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7 8 8.2 12h-6.6l-5.2-7.6L5.4 22H2.2l7.5-8.6L2 2h6.8l4.9 7.2L18.9 2zm-1.1 18h1.8L7.4 3.9H5.5L17.8 20z"/></svg>
