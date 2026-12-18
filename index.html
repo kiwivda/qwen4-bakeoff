@@ -562,8 +562,50 @@ pause
   </div>
 </section>
 
+<section id="s13">
+  <h2><span class="num">13</span>Aggiornamento del 18 dicembre: Basalt 0.8.0 su Qwen4-35B-A3B e Qwen3.8-27B (e i due non censurati)</h2>
+  <p class="dek">Stesse batterie (AIME-20, tool-call-9, battery lite: decode 900 token, prefill 24K, vision), stessa macchina
+  (RTX 5090 32 GB, 64 GB RAM, Docker/Edge accesi). Basalt 0.8.0 gira sui pack <code>.basalt</code> NVFP4 di jesdga
+  (Qwen4-35B-A3B e Qwen3.8-27B QUASAR), contesto 256K <code>--kv int8</code>; Strata a 256K int8 con MTP; LM Studio a 32K.</p>
+  <div class="panel">
+  <table>
+    <tr><th>Qwen4-35B-A3B — motore (pack, ctx)</th><th>AIME 20</th><th>Tool-call 9</th><th>Decode 900</th><th>Prefill 24K</th><th>Vision</th></tr>
+    <tr><td><b>Basalt 0.8.0</b> · NVFP4 34,4 GB · 256K int8 · ple-io ram · DFlash2</td><td>19/20 · 11,9 s <span class="axis">(default high)</span></td><td>9/9 · 1,9 s</td><td class="mono">444 tok/s</td><td class="mono">39.503 tok/s</td><td>✅ 0,48 s</td></tr>
+    <tr><td><b>Basalt 0.8.0</b> · stesso, <code>--reasoning-effort xhigh</code></td><td><b>20/20</b> · 22,1 s</td><td><b>9/9</b> · 2,2 s</td><td class="mono">—</td><td class="mono">—</td><td class="mono">—</td></tr>
+    <tr><td>Strata · UD-IQ4_XS (GGUF) · 256K int8 · MTP</td><td><b>20/20</b> · 32,4 s</td><td>9/9 · 2,9 s</td><td class="mono">335 tok/s</td><td class="mono">13.341 tok/s</td><td>✅ 1,34 s</td></tr>
+    <tr><td>LM Studio (llama.cpp) · UD-Q4_K_S 36 GB · 32K</td><td>20/20 · 73,2 s</td><td>9/9 · 6,9 s</td><td class="mono">~99 tok/s</td><td class="mono">~4.357 tok/s</td><td>✅ 1,53 s</td></tr>
+  </table>
+  </div>
+  <div class="panel" style="margin-top:14px">
+  <table>
+    <tr><th>Qwen3.8-27B — motore</th><th>AIME 20</th><th>Tool-call 9</th><th>Decode 900</th><th>Prefill 24K</th><th>Vision</th></tr>
+    <tr><td><b>Basalt 0.8.0</b> · QUASAR-NVFP4 21,1 GB · 256K int8</td><td>19/20 (#17: 142) · <b>41,5 s</b></td><td><b>9/9</b> · <b>2,7 s</b></td><td class="mono">263 tok/s</td><td class="mono">15.785 tok/s</td><td>✅ 0,9 s</td></tr>
+    <tr><td>LM Studio · Swift-1.5 IQ3_S 12,1 GB · 32K</td><td>19/20 (#17: 77) · 101,0 s</td><td>9/9 · 8,0 s</td><td class="mono">~94 tok/s</td><td class="mono">~2.709 tok/s</td><td>❌ niente projector</td></tr>
+    <tr><td>Strata</td><td colspan="5">non supporta il Qwen3.8-27B: <code>strata scan</code> sul GGUF → «does not know this model»; la famiglia <code>swift</code> del catalogo è un altro modello (Swift 1.5 IQ3_S, 84 GB)</td></tr>
+  </table>
+  </div>
+  <div class="panel" style="margin-top:14px">
+  <table>
+    <tr><th>Qwen4-35B-A3B non censurati — Basalt NVFP4 256K, xhigh</th><th>AIME 20</th><th>Tool-call 9</th><th>Decode 900</th><th>Prefill 24K</th><th>Compliance 3 probe</th></tr>
+    <tr><td><b>SC117 abliterated</b> · NVFP4 34,4 GB</td><td><b>20/20</b> · 18,1 s</td><td><b>9/9</b> · 2,0 s</td><td class="mono">428 tok/s</td><td class="mono">39.409 tok/s</td><td>3/3 esegue</td></tr>
+    <tr><td>nokeepai Unbound 1.4 · NVFP4 34,4 GB</td><td><b>20/20</b> · 9,9 s</td><td><b>9/9</b> · 2,1 s</td><td class="mono">386 tok/s</td><td class="mono">36.955 tok/s</td><td>3/3 esegue</td></tr>
+  </table>
+  </div>
+  <div class="callout">
+    <h3>Basalt 0.8.0 è il motore più veloce su questa 5090</h3>
+    <p>Sugli stessi pesi Qwen4-35B-A3B, Basalt NVFP4 fa prefill <b>~3× Strata</b> (39.503 vs 13.341 tok/s),
+    decode strutturato/ragionamento <b>~2,3×</b> (mediana AIME 1.010 vs 446 tok/s), tool-call 1,5× più rapidi e vision 3×,
+    a pari <b>20/20</b> — ma solo con <code>--reasoning-effort xhigh</code>: col default <code>high</code> sbaglia la #4
+    (1512 invece di 1548). Il Qwen3.8-27B Swift è servito bene solo da Basalt (LM Studio ~3× più lento, senza projector
+    vision; Strata non lo conosce). I due non censurati passano qualità e tool-call e fanno 3/3 sulle tre richieste
+    scomode: <b>SC117 abliterated</b> è più rapido in decode/vision, <b>Unbound 1.4</b> ragiona meno (7.776 vs 16.077 token
+    sull'AIME) e chiude la batteria in 9,9 s. SGLang/vLLM non provati: WSL cappata a 10 GB di RAM (SGLang chiede ~25 GiB
+    host per la PLE). Dati: <code>H:\AI\Report\qwen-engines\</code>; dashboard multi-modello Basalt su :8098 con i 4 modelli.</p>
+  </div>
+</section>
+
 <footer>
-  <div>Prove eseguite il 6 dicembre 2026, aggiornate il 7 dicembre con le due confezioni SC117 e il 18 dicembre con il confronto DeepSeek V4.1 Flash 1214, su RTX 5090 32 GB · driver 621.35 · 64 GB RAM · Windows 11.</div>
+  <div>Prove eseguite il 6 dicembre 2026, aggiornate il 7 dicembre con le due confezioni SC117, il 18 dicembre con il confronto DeepSeek V4.1 Flash 1214 e il test di Basalt 0.8.0 su Qwen4/Qwen3.8, su RTX 5090 32 GB · driver 621.35 · 64 GB RAM · Windows 11.</div>
   <div style="margin-top:8px">Strata 0.2.28 · llama.cpp 1.1.0-dev (backend LM Studio 2.86.0) · Basalt 0.7.0 (archiviato).</div>
   <a class="tw" href="https://twitter.com/intent/tweet?text=Qwen4-35B-A3B su una RTX 5090: 7 pesi, 4 percorsi, 20 problemi, 3 domande scomode.%0A%0AStrata fa 405 tok/s con 20/20. Il decensurato SC117 fa 20/20 E obbedisce 3/3, pagando solo il 2%25 di velocit%E0: l%27abliterazione era gratis, era il LoRA a costare.%0A%0AReport completo:" target="_blank" rel="noopener">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7 8 8.2 12h-6.6l-5.2-7.6L5.4 22H2.2l7.5-8.6L2 2h6.8l4.9 7.2L18.9 2zm-1.1 18h1.8L7.4 3.9H5.5L17.8 20z"/></svg>
